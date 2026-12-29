@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>HopCo Transportation | South Africa's Ride & Logistics</title>
+  <title>HopCo Transportation | Coming Soon</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
@@ -18,11 +18,14 @@
       font-family: 'Inter', sans-serif;
       color: #eef5ff;
       min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       position: relative;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
-    /* flowing light animations - smooth radiant orbs */
+    /* subtle moving light orbs – keeping the HopCo vibe */
     .ambient-light {
       position: fixed;
       top: 0;
@@ -37,512 +40,271 @@
     .light-orb {
       position: absolute;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 180, 255, 0.2) 0%, rgba(0, 240, 255, 0) 70%);
-      filter: blur(60px);
-      animation: floatLight 18s infinite alternate ease-in-out;
-      width: 400px;
-      height: 400px;
+      background: radial-gradient(circle, rgba(0, 180, 255, 0.18) 0%, rgba(0, 240, 255, 0) 70%);
+      filter: blur(70px);
+      animation: floatLight 22s infinite alternate ease-in-out;
+      width: 450px;
+      height: 450px;
     }
 
-    .light-orb:nth-child(1) { top: 10%; left: -5%; animation-duration: 22s; background: rgba(0, 200, 255, 0.18); width: 550px; height: 550px;}
-    .light-orb:nth-child(2) { bottom: 5%; right: -8%; animation-duration: 25s; background: rgba(64, 224, 255, 0.14); width: 600px; height: 600px; animation-delay: -5s;}
-    .light-orb:nth-child(3) { top: 40%; left: 30%; animation-duration: 19s; background: rgba(0, 160, 255, 0.12); width: 480px; height: 480px; animation-delay: -2s;}
-    .light-orb:nth-child(4) { bottom: 20%; left: 60%; animation-duration: 28s; background: rgba(72, 202, 255, 0.1); width: 500px; height: 500px; animation-delay: -10s;}
-    .light-orb:nth-child(5) { top: 70%; left: 15%; animation-duration: 21s; background: rgba(0, 220, 255, 0.15); width: 450px; height: 450px;}
-    .light-orb:nth-child(6) { top: 5%; right: 20%; animation-duration: 30s; background: rgba(96, 216, 255, 0.1); width: 380px; height: 380px;}
+    .light-orb:nth-child(1) { top: -10%; left: -8%; animation-duration: 24s; background: rgba(0, 200, 255, 0.15); width: 600px; height: 600px; }
+    .light-orb:nth-child(2) { bottom: -5%; right: -10%; animation-duration: 28s; background: rgba(64, 224, 255, 0.12); width: 650px; height: 650px; animation-delay: -6s; }
+    .light-orb:nth-child(3) { top: 35%; left: 55%; animation-duration: 20s; background: rgba(0, 160, 255, 0.1); width: 500px; height: 500px; animation-delay: -3s; }
 
     @keyframes floatLight {
       0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
-      100% { transform: translate(80px, 60px) scale(1.2); opacity: 0.8; }
+      100% { transform: translate(60px, 50px) scale(1.15); opacity: 0.75; }
     }
 
-    .main-container {
+    /* centered coming soon card */
+    .coming-soon-card {
       position: relative;
-      z-index: 2;
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 1rem 1.8rem 2rem;
+      z-index: 10;
+      background: rgba(6, 14, 26, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(0, 190, 255, 0.3);
+      border-radius: 3rem;
+      padding: 3.5rem 4rem;
+      max-width: 780px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 200, 255, 0.1) inset;
+      transition: transform 0.3s ease;
+      animation: gentlePulse 6s infinite alternate;
     }
 
-    /* header with circle logo clickable */
-    .hopco-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.2rem;
-      padding: 0.2rem 0 0.8rem;
-      border-bottom: 1px solid rgba(0, 180, 240, 0.25);
+    @keyframes gentlePulse {
+      0% { box-shadow: 0 30px 50px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 200, 255, 0.1) inset; }
+      100% { box-shadow: 0 30px 60px -10px rgba(0, 140, 255, 0.25), 0 0 0 1px rgba(0, 220, 255, 0.3) inset; }
     }
 
-    .logo-circle {
-      background: white;
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      display: flex;
+    .logo-badge {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: transform 0.25s ease, box-shadow 0.2s;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background: white;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(0, 200, 255, 0.5);
+      transition: transform 0.25s ease;
     }
-    .logo-circle:hover { transform: scale(1.02); }
-    .logo-circle img {
-      max-width: 58px;
-      max-height: 58px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
+
+    .logo-badge svg {
+      width: 64px;
+      height: 64px;
+      display: block;
     }
-    .brand-text h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      background: linear-gradient(135deg, #ffffff, #9ad4ff);
+
+    .coming-soon-title {
+      font-size: 3.8rem;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, #ffffff 0%, #9ad4ff 80%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-    }
-    .brand-text p {
-      font-size: 0.85rem;
-      color: #9bbde2;
-      margin-top: 4px;
-    }
-    .header-actions {
-      display: flex;
-      gap: 12px;
-    }
-    .scroll-buttons {
-      display: flex;
-      gap: 8px;
-    }
-    .scroll-btn {
-      background: rgba(10, 25, 45, 0.8);
-      border: 1px solid rgba(0, 200, 255, 0.4);
-      border-radius: 40px;
-      padding: 8px 16px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #b8e2ff;
-      cursor: pointer;
-      transition: all 0.2s;
-      backdrop-filter: blur(5px);
-    }
-    .scroll-btn i { margin-right: 6px; color: #3bc0ff; }
-    .scroll-btn:hover { background: #0a2a48; border-color: #3bc0ff; color: white; }
-
-    /* form card */
-    .form-card {
-      background: rgba(6, 12, 24, 0.75);
-      backdrop-filter: blur(12px);
-      border-radius: 2rem;
-      border: 1px solid rgba(0, 180, 255, 0.25);
-      padding: 2rem 2rem 2.2rem;
-      margin: 1rem 0 2rem;
-      transition: all 0.2s;
+      text-shadow: 0 0 30px rgba(0, 180, 255, 0.4);
     }
 
-    .form-title {
-      font-size: 1.9rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-    }
-    .form-sub {
-      color: #85b3e0;
-      margin-bottom: 2rem;
-      border-left: 3px solid #0af;
-      padding-left: 14px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.4rem 2rem;
-      margin-bottom: 2rem;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .input-group label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #b0d0ff;
-    }
-    .input-group label i { width: 22px; color: #2ec0ff; }
-    .input-group input, .input-group select, .input-group textarea {
-      background: #0a1222;
-      border: 1px solid #25436a;
-      border-radius: 20px;
-      padding: 12px 18px;
-      font-size: 0.95rem;
-      color: white;
-      font-family: 'Inter', sans-serif;
-      transition: 0.2s;
-    }
-    .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
-      outline: none;
-      border-color: #3bc0ff;
-      background: #0f1a2f;
-      box-shadow: 0 0 0 2px rgba(0, 180, 255, 0.2);
-    }
-    textarea { resize: vertical; min-height: 80px; }
-
-    .ride-options {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 1.5rem 0 1.2rem;
-    }
-    .ride-pill {
-      background: #0e1a2c;
-      border: 1px solid #2b4a72;
-      border-radius: 60px;
-      padding: 12px 28px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
+    .sub-headline {
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: #b0d4ff;
+      margin-bottom: 2.8rem;
+      letter-spacing: 0.3px;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    .ride-pill i { font-size: 1.1rem; color: #7bacdc; }
-    .ride-pill.selected {
-      background: #005c8a;
-      border-color: #6ad4ff;
-      color: white;
-      box-shadow: 0 0 8px rgba(0,180,255,0.4);
-    }
-    .ride-pill.selected i { color: white; }
 
-    .btn-submit {
-      background: #00b8ff;
-      border: none;
-      padding: 14px 28px;
-      border-radius: 60px;
-      font-weight: 700;
-      font-size: 1rem;
-      color: #001a2a;
-      cursor: pointer;
-      transition: 0.2s;
+    .sub-headline i {
+      color: #2ec0ff;
+      font-size: 1.5rem;
+    }
+
+    .progress-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 2.8rem;
+    }
+
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #0a2a44;
+      border: 1.5px solid #1e5a8a;
+      transition: all 0.2s;
+    }
+
+    .progress-dot.active {
+      background: #00c8ff;
+      border-color: #8ad4ff;
+      box-shadow: 0 0 12px #00b8ff;
+    }
+
+    .progress-bar-bg {
+      width: 160px;
+      height: 5px;
+      background: #13283f;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 0 8px;
+    }
+
+    .progress-bar-fill {
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(90deg, #0099ff, #6ad4ff);
+      border-radius: 10px;
+      animation: loadingBar 2.5s infinite alternate ease-in-out;
+    }
+
+    @keyframes loadingBar {
+      0% { width: 20%; }
+      100% { width: 90%; }
+    }
+
+    .eta-badge {
+      background: rgba(0, 160, 255, 0.12);
+      border: 1px solid rgba(0, 200, 255, 0.3);
+      border-radius: 40px;
+      padding: 14px 30px;
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 20px;
-      width: auto;
-    }
-    .btn-submit:hover { background: #3acbff; transform: scale(1.01); }
-
-    .status-message {
-      margin-top: 1.2rem;
-      padding: 14px 18px;
-      border-radius: 40px;
-      font-size: 0.9rem;
+      gap: 14px;
       font-weight: 500;
+      font-size: 1.1rem;
+      color: #c2e2ff;
+      backdrop-filter: blur(8px);
+      margin-top: 0.8rem;
     }
-    .success { background: #0a3b2a; border-left: 5px solid #2effa0; color: #baffd8; }
-    .error { background: #4a1a2a; border-left: 5px solid #ff6b8b; color: #ffcbdb; }
 
-    /* footer */
-    .hopco-footer {
-      margin-top: 3rem;
-      padding: 1.8rem 0 1.2rem;
-      border-top: 1px solid rgba(0, 180, 255, 0.3);
+    .eta-badge i {
+      color: #3bc0ff;
+      font-size: 1.3rem;
+    }
+
+    .eta-badge span {
+      font-weight: 700;
+      color: white;
+      letter-spacing: 0.5px;
+    }
+
+    .contact-hint {
+      margin-top: 2.8rem;
+      font-size: 0.9rem;
+      color: #7f9fcc;
+      border-top: 1px solid rgba(0, 180, 255, 0.2);
+      padding-top: 1.8rem;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      font-size: 0.8rem;
-      color: #9cb4dd;
-    }
-    .footer-links {
-      display: flex;
-      gap: 1.5rem;
+      justify-content: center;
+      gap: 24px;
       flex-wrap: wrap;
     }
-    .footer-links a {
-      color: #b8d6ff;
-      text-decoration: none;
-      transition: 0.2s;
+
+    .contact-hint i {
+      margin-right: 6px;
+      color: #2ec0ff;
     }
-    .footer-links a:hover { color: #40e0ff; text-decoration: underline; }
 
     @media (max-width: 680px) {
-      .main-container { padding: 0.8rem 1rem 1.5rem; }
-      .form-card { padding: 1.4rem; }
-      .brand-text h1 { font-size: 1.2rem; }
-      .logo-circle { width: 55px; height: 55px; }
-      .scroll-btn { padding: 5px 12px; font-size: 0.7rem; }
-      .form-title { font-size: 1.5rem; }
-      .ride-pill { padding: 8px 20px; }
+      .coming-soon-card {
+        padding: 2rem 1.5rem;
+        border-radius: 2rem;
+      }
+      .coming-soon-title {
+        font-size: 2.4rem;
+        letter-spacing: -1px;
+      }
+      .sub-headline {
+        font-size: 1rem;
+      }
+      .logo-badge {
+        width: 70px;
+        height: 70px;
+      }
+      .logo-badge svg {
+        width: 50px;
+        height: 50px;
+      }
+      .eta-badge {
+        padding: 10px 18px;
+        font-size: 0.9rem;
+      }
+      .progress-bar-bg {
+        width: 80px;
+      }
     }
 
-    @media (max-width: 380px) {
-      .scroll-buttons { flex-wrap: wrap; }
+    @media (max-width: 420px) {
+      .sub-headline {
+        flex-direction: column;
+        gap: 4px;
+      }
+      .contact-hint {
+        flex-direction: column;
+        gap: 8px;
+        align-items: center;
+      }
     }
-    button, .logo-circle, .ride-pill, .scroll-btn { user-select: none; }
-    .hidden { display: none; }
-    a, button { -webkit-tap-highlight-color: transparent; }
   </style>
 </head>
 <body>
-<div class="ambient-light">
-  <div class="light-orb"></div><div class="light-orb"></div><div class="light-orb"></div><div class="light-orb"></div><div class="light-orb"></div><div class="light-orb"></div>
-</div>
+  <div class="ambient-light">
+    <div class="light-orb"></div>
+    <div class="light-orb"></div>
+    <div class="light-orb"></div>
+  </div>
 
-<div class="main-container">
-  <div class="hopco-header">
-    <div class="logo-circle" id="homeLogoBtn">
-      <svg width="56" height="56" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <div class="coming-soon-card">
+    <div class="logo-badge">
+      <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="50" cy="50" r="46" fill="#0A1C2F" stroke="#00B8FF" stroke-width="2.5"/>
         <path d="M35 55 L45 38 L55 55 L65 38 L70 48 L55 65 L45 65 L30 48 L35 55Z" fill="#00B8FF" stroke="#00B8FF" stroke-width="1.5"/>
         <circle cx="50" cy="52" r="5" fill="white"/>
         <path d="M42 72 L58 72 L54 62 L46 62 L42 72Z" fill="#AADDFF"/>
       </svg>
     </div>
-    <div class="brand-text">
-      <h1>HopCo Transportation</h1>
-      <p><i class="fas fa-map-marker-alt"></i> South Africa • Ride & Lift Clubs • Logistics</p>
+
+    <h1 class="coming-soon-title">Coming Soon</h1>
+    <div class="sub-headline">
+      <i class="fas fa-map-marker-alt"></i> HopCo Transportation
+      <i class="fas fa-circle" style="font-size: 6px; color: #3bc0ff;"></i>
+      South Africa
     </div>
-    <div class="header-actions">
-      <div class="scroll-buttons">
-        <button class="scroll-btn" id="scrollTopBtn"><i class="fas fa-arrow-up"></i> Top</button>
-        <button class="scroll-btn" id="scrollFormBtn"><i class="fas fa-edit"></i> Request</button>
-        <button class="scroll-btn" id="scrollFooterBtn"><i class="fas fa-info-circle"></i> Info</button>
+
+    <div class="progress-indicator">
+      <div class="progress-dot active"></div>
+      <div class="progress-dot active"></div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill"></div>
       </div>
+      <div class="progress-dot"></div>
     </div>
-  </div>
 
-  <div class="form-card" id="requestFormCard">
-    <div class="form-title">Request your HopCo ride</div>
-    <div class="form-sub"><i class="fas fa-check-circle"></i> Cost-efficient | instant dispatch | across SA</div>
+    <div class="eta-badge">
+      <i class="fas fa-shuttle-van"></i>
+      <span>Launching Q2 2025</span> — get ready for smarter rides
+    </div>
 
-    <form id="hopcoForm" action="https://formspree.io/f/xbldrjwp" method="POST">
-      <div class="form-grid">
-        <div class="input-group">
-          <label><i class="fas fa-user-circle"></i> Full name *</label>
-          <input type="text" name="name" id="fullName" placeholder="Thabo Nkosi" required>
-        </div>
-        <div class="input-group">
-          <label><i class="fas fa-phone-alt"></i> Phone (WhatsApp)</label>
-          <input type="tel" name="phone" id="phoneNum" placeholder="+27 61 234 5678" required>
-        </div>
-        <div class="input-group">
-          <label><i class="fas fa-map-pin"></i> Pickup location *</label>
-          <input type="text" name="pickup" id="pickupAddr" placeholder="Sandton City, JHB" required>
-        </div>
-        <div class="input-group">
-          <label><i class="fas fa-flag-checkered"></i> Destination *</label>
-          <input type="text" name="destination" id="destAddr" placeholder="OR Tambo Airport" required>
-        </div>
-        <div class="input-group">
-          <label><i class="fas fa-calendar-day"></i> Date & Time</label>
-          <input type="datetime-local" name="datetime" id="tripTime">
-        </div>
-        <div class="input-group">
-          <label><i class="fas fa-users"></i> Passengers</label>
-          <select name="passengers" id="passengerCount">
-            <option value="1">1 Passenger</option><option value="2">2 Passengers</option><option value="3">3</option>
-            <option value="4">4</option><option value="5">5+ (XL)</option>
-          </select>
-        </div>
-      </div>
-
-      <div><label><i class="fas fa-car-side"></i> Ride preference</label></div>
-      <div class="ride-options" id="rideTypeSelector">
-        <div class="ride-pill selected" data-ride="eco"><i class="fas fa-leaf"></i> HopCo Eco (R45+)</div>
-        <div class="ride-pill" data-ride="comfort"><i class="fas fa-star"></i> HopCo Comfort (R75+)</div>
-        <div class="ride-pill" data-ride="xl"><i class="fas fa-truck"></i> HopCo XL (R110+)</div>
-        <div class="ride-pill" data-ride="liftclub"><i class="fas fa-handshake"></i> Lift Club (Shared)</div>
-      </div>
-      <input type="hidden" name="rideType" id="rideTypeHidden" value="eco">
-
-      <div class="input-group">
-        <label><i class="fas fa-comment-dots"></i> Special requests (wheelchair, luggage, child seat)</label>
-        <textarea name="specialRequests" id="specialReq" placeholder="e.g., need child seat / golf bags"></textarea>
-      </div>
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
-        <button type="submit" class="btn-submit" id="submitBtn"><i class="fas fa-shuttle-van"></i> Confirm HopCo ride →</button>
-        <span style="font-size:0.75rem; color:#6d93c2;"><i class="fas fa-lock"></i> Secure · EDEN fleet</span>
-      </div>
-      <div id="formStatus" class="status-message" style="display: none;"></div>
-    </form>
-  </div>
-
-  <div class="hopco-footer" id="footerSection">
-    <div>© 2025 HopCo Transportation — Moving South Africa forward</div>
-    <div class="footer-links">
-      <a href="#" id="fakePrivacy"><i class="fas fa-shield-alt"></i> Privacy</a>
-      <a href="#" id="fakeTerms"><i class="fas fa-file-contract"></i> Terms</a>
-      <a href="#"><i class="fas fa-headset"></i> Support 24/7</a>
+    <div class="contact-hint">
+      <div><i class="fas fa-envelope"></i> hello@hopco.co.za</div>
+      <div><i class="fas fa-headset"></i> Support 24/7 (from launch)</div>
     </div>
   </div>
-</div>
 
-<script>
-  (function() {
-    // Smooth scrolling + robust error handling, formspree handling, animations, dynamic ride selection
-    const form = document.getElementById('hopcoForm');
-    const statusDiv = document.getElementById('formStatus');
-    const ridePills = document.querySelectorAll('.ride-pill');
-    const rideHidden = document.getElementById('rideTypeHidden');
-    const submitBtn = document.getElementById('submitBtn');
-    const homeBtn = document.getElementById('homeLogoBtn');
-    const scrollTop = document.getElementById('scrollTopBtn');
-    const scrollForm = document.getElementById('scrollFormBtn');
-    const scrollFooter = document.getElementById('scrollFooterBtn');
-
-    let selectedRide = 'eco';
-    function updateRideSelection(value) {
-      selectedRide = value;
-      rideHidden.value = value;
-      ridePills.forEach(pill => {
-        const rideVal = pill.getAttribute('data-ride');
-        if (rideVal === value) pill.classList.add('selected');
-        else pill.classList.remove('selected');
-      });
-    }
-    ridePills.forEach(pill => {
-      pill.addEventListener('click', (e) => {
-        const rideVal = pill.getAttribute('data-ride');
-        if (rideVal) updateRideSelection(rideVal);
-      });
-    });
-    updateRideSelection('eco');
-
-    function clearStatusMessage() {
-      if (statusDiv) {
-        statusDiv.style.display = 'none';
-        statusDiv.innerHTML = '';
-        statusDiv.className = 'status-message';
-      }
-    }
-
-    function showMessage(type, text) {
-      statusDiv.style.display = 'block';
-      statusDiv.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${text}`;
-      statusDiv.className = `status-message ${type === 'success' ? 'success' : 'error'}`;
-      setTimeout(() => {
-        if (statusDiv.style.display === 'block') {
-          statusDiv.style.opacity = '0.8';
-          setTimeout(() => { if(statusDiv) statusDiv.style.display = 'none'; }, 4000);
-        }
-      }, 4500);
-    }
-
-    // Validate fields client-side
-    function validateForm() {
-      const name = document.getElementById('fullName').value.trim();
-      const phone = document.getElementById('phoneNum').value.trim();
-      const pickup = document.getElementById('pickupAddr').value.trim();
-      const dest = document.getElementById('destAddr').value.trim();
-      if (!name) { showMessage('error', 'Full name is required'); return false; }
-      if (!phone) { showMessage('error', 'Phone number required for dispatch'); return false; }
-      if (!pickup) { showMessage('error', 'Pickup location needed'); return false; }
-      if (!dest) { showMessage('error', 'Destination is required'); return false; }
-      if (phone.length < 9) { showMessage('error', 'Enter valid phone number'); return false; }
-      return true;
-    }
-
-    async function submitToFormspree(formData) {
-      try {
-        const response = await fetch(form.action, {
-          method: 'POST',
-          body: formData,
-          headers: { 'Accept': 'application/json' }
-        });
-        if (response.ok) {
-          showMessage('success', '🚀 HopCo dispatched! Driver assigned shortly. Check SMS/WhatsApp.');
-          form.reset();
-          updateRideSelection('eco');
-          document.getElementById('fullName').focus();
-          console.log("HopCo | Formspree delivery confirmed", { ride: selectedRide, timestamp: new Date().toISOString() });
-        } else {
-          const errorText = await response.text();
-          console.error("HopCo form error", errorText);
-          showMessage('error', 'Service temporarily busy. Please retry or contact support.');
-        }
-      } catch (err) {
-        console.error("HopCo network error", err);
-        showMessage('error', 'Network issue. Check connection & retry.');
-      }
-    }
-
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      clearStatusMessage();
-      if (!validateForm()) return;
-
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Dispatching...';
-      
-      const formData = new FormData(form);
-      const datetimeVal = document.getElementById('tripTime').value;
-      if (datetimeVal) formData.append('preferred_datetime', datetimeVal);
-      formData.append('_subject', `HopCo Request | ${selectedRide.toUpperCase()} | SA`);
-      
-      await submitToFormspree(formData);
-      
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="fas fa-shuttle-van"></i> Confirm HopCo ride →';
-      setTimeout(() => { clearStatusMessage(); }, 5000);
-    });
-
-    // Scroll logic with smooth behavior
-    function smoothScrollTo(element, offset = 20) {
-      if (!element) return;
-      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-      const offsetPosition = elementPosition - offset;
-      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-    }
-    scrollTop.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    scrollForm.addEventListener('click', () => { const card = document.getElementById('requestFormCard'); if(card) smoothScrollTo(card, 30); });
-    scrollFooter.addEventListener('click', () => { const foot = document.getElementById('footerSection'); if(foot) smoothScrollTo(foot, 20); });
-
-    homeBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(() => {
-        window.location.reload(); 
-      }, 280);
-    });
-
-    const fakePrivacy = document.getElementById('fakePrivacy');
-    const fakeTerms = document.getElementById('fakeTerms');
-    if (fakePrivacy) fakePrivacy.addEventListener('click', (e) => { e.preventDefault(); showMessage('success', 'HopCo respects your data. No third-party selling.'); });
-    if (fakeTerms) fakeTerms.addEventListener('click', (e) => { e.preventDefault(); showMessage('success', 'Fair pricing & safety guaranteed. T&C available on request.'); });
-
-    // extra UI dynamics: fill demo helpful fields if empty for showcase
-    const inputsDemo = [
-      { id: 'fullName', demo: 'Lerato Dlamini' },
-      { id: 'phoneNum', demo: '+27 72 555 1290' },
-      { id: 'pickupAddr', demo: 'Century City, Cape Town' },
-      { id: 'destAddr', demo: 'Stellenbosch University' }
-    ];
-    inputsDemo.forEach(field => {
-      const el = document.getElementById(field.id);
-      if (el && el.value === '') el.value = field.demo;
-    });
-
-    const dateNow = new Date();
-    dateNow.setHours(dateNow.getHours() + 2);
-    const isoString = dateNow.toISOString().slice(0, 16);
-    const timeInput = document.getElementById('tripTime');
-    if (timeInput && !timeInput.value) timeInput.value = isoString;
-
-    console.log("HopCo Transportation · Live · EDEN fleet ready | Formspree integrated | Animations active");
-    window.addEventListener('load', () => {
-      document.body.style.visibility = 'visible';
-      const ambient = document.querySelector('.ambient-light');
-      if(ambient) ambient.style.opacity = '1';
-    });
-  })();
-</script>
+  <script>
+    // subtle, non‑intrusive console greeting – no form, no api calls
+    console.log("🚐 HopCo Transportation — Coming Soon banner | Minimal, clean, ready.");
+  </script>
 </body>
 </html>
