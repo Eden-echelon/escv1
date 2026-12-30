@@ -1,54 +1,36 @@
 <!DOCTYPE html>
-
 <html lang="en">
-  
 <head>
-  
   <meta charset="UTF-8">
-  
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  
-  <title>Stainless Steel</title>
-
+  <title>Stainless Steel · Coming Soon</title>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=VT323&display=swap" rel="stylesheet">
-  
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
   <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
-
   <link rel="icon" type="image/png" href="favicon.png" sizes="32x32">
   <link rel="icon" type="image/png" href="favicon.png" sizes="48x48">
   <link rel="icon" type="image/png" href="favicon.png" sizes="96x96">
   <link rel="icon" type="image/png" href="favicon.png" sizes="192x192">
-  
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="apple-touch-icon-precomposed" href="favicon.png">
-  
   <meta name="msapplication-TileImage" content="favicon.png">
   <meta name="msapplication-TileColor" content="#000000">
-  
   <style>
-    
     * {
-      
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      
     }
 
     body {
-      
       background: #070707;
       color: #e0e0e0;
       font-family: 'Orbitron', sans-serif;
       overflow-x: hidden;
       scroll-behavior: smooth;
-      
     }
 
     body::before {
-      
       content: "";
       position: fixed;
       top: 0;
@@ -61,11 +43,9 @@
       background-size: 55px 55px;
       pointer-events: none;
       z-index: -1;
-      
     }
 
     header {
-      
       position: fixed;
       top: 0;
       width: 100%;
@@ -78,30 +58,24 @@
       padding: 16px 40px;
       z-index: 1000;
       transition: 0.2s;
-      
     }
 
     .logo {
-      
       font-size: 20px;
       letter-spacing: 3px;
       font-weight: 900;
       color: #eaeaea;
-      
     }
 
     .logo span {
-      
       color: #8c8c8c;
       font-size: 11px;
       margin-left: 10px;
       font-weight: 400;
       letter-spacing: 1px;
-      
     }
 
     nav a {
-      
       color: #b0b0b0;
       margin-left: 32px;
       text-decoration: none;
@@ -110,30 +84,89 @@
       font-weight: 500;
       transition: 0.25s ease;
       position: relative;
-      
     }
 
     nav a:hover {
-      
       color: #ffffff;
       text-shadow: 0 0 4px rgba(255,255,255,0.5);
-      
     }
 
+    /* --- COMING SOON BANNER (new) --- */
+    .coming-soon-banner {
+      position: fixed;
+      top: 72px;                /* just below header */
+      left: 0;
+      width: 100%;
+      z-index: 990;
+      background: #0e0e0e;
+      border-bottom: 2px solid #6c6c6c;
+      border-top: 1px solid #2a2a2a;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+      padding: 10px 20px;
+      text-align: center;
+      font-family: 'VT323', monospace;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+
+    .coming-soon-banner .banner-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .coming-soon-banner .icon {
+      font-size: 22px;
+      color: #b0ffb0;
+      animation: pulseGlow 1.8s infinite alternate;
+    }
+
+    .coming-soon-banner .text {
+      font-size: 22px;
+      font-weight: 600;
+      color: #c9c9c9;
+      text-shadow: 0 0 6px rgba(200,200,200,0.4);
+    }
+
+    .coming-soon-banner .sub {
+      font-size: 14px;
+      color: #8f8f8f;
+      letter-spacing: 2px;
+      margin-left: 8px;
+    }
+
+    .coming-soon-banner .badge {
+      background: #1f2a1f;
+      border: 1px solid #5f9e5f;
+      color: #b3ffb3;
+      padding: 2px 14px;
+      font-size: 14px;
+      border-radius: 30px;
+      font-family: 'Orbitron', sans-serif;
+      letter-spacing: 2px;
+      font-weight: 600;
+    }
+
+    @keyframes pulseGlow {
+      0% { opacity: 0.6; text-shadow: 0 0 2px #6f6; }
+      100% { opacity: 1; text-shadow: 0 0 12px #9f9; }
+    }
+
+    /* push hero down so banner doesn't overlap */
     .hero {
-      
       height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 120px 24px 80px;
-      
+      padding: 140px 24px 80px;   /* increased top padding */
     }
 
     .hero h1 {
-      
       font-size: 6vw;
       font-weight: 900;
       letter-spacing: 12px;
@@ -147,11 +180,9 @@
       background-clip: text;
       color: transparent;
       text-shadow: 0 0 8px rgba(0,0,0,0.3);
-      
     }
 
     .hero p {
-      
       font-family: 'VT323', monospace;
       font-size: 26px;
       letter-spacing: 3px;
@@ -160,21 +191,17 @@
       padding: 6px 20px;
       border-left: 2px solid #6c6c6c;
       border-right: 2px solid #6c6c6c;
-      
     }
 
     .hero-buttons {
-      
       margin-top: 48px;
       display: flex;
       gap: 20px;
       flex-wrap: wrap;
       justify-content: center;
-      
     }
 
     .btn {
-      
       padding: 14px 36px;
       border: 1.5px solid #c9c9c9;
       background: transparent;
@@ -186,29 +213,23 @@
       transition: 0.3s;
       display: inline-block;
       backdrop-filter: blur(2px);
-      
     }
 
     .btn:hover {
-      
       background: #c9c9c9;
       color: #070707;
       border-color: #ffffff;
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(200,200,200,0.1);
-      
     }
 
     section {
-      
       max-width: 1280px;
       margin: 0 auto;
       padding: 90px 30px;
-      
     }
 
     .section-title {
-      
       font-size: 24px;
       letter-spacing: 6px;
       margin-bottom: 55px;
@@ -217,130 +238,100 @@
       padding-left: 18px;
       text-transform: uppercase;
       font-weight: 600;
-      
     }
 
     .stats {
-      
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 40px;
-      
     }
 
     .stat {
-      
       border: 1px solid #2a2a2a;
       background: #0c0c0c;
       padding: 42px 20px;
       text-align: center;
       transition: 0.2s;
-      
     }
 
     .stat:hover {
-      
       border-color: #6c6c6c;
-      
     }
 
     .stat h2 {
-      
       font-size: 52px;
       color: #f5f5f5;
       margin-bottom: 12px;
       font-weight: 800;
-      
     }
 
     .stat span {
-      
       font-size: 12px;
       letter-spacing: 2px;
       color: #909090;
       text-transform: uppercase;
-      
     }
 
     .operations {
-      
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 40px;
-      
     }
 
     .operation {
-      
       background: #0c0c0c;
       border: 1px solid #2a2a2a;
       padding: 40px 28px;
       transition: all 0.25s ease;
-      
     }
 
     .operation:hover {
-      
       border-color: #c9c9c9;
       transform: translateY(-6px);
       background: #111111;
-      
     }
 
     .operation i {
-      
       font-size: 36px;
       margin-bottom: 24px;
       color: #d4d4d4;
-      
     }
 
     .operation h3 {
-      
       margin-bottom: 16px;
       letter-spacing: 2px;
       font-size: 20px;
       font-weight: 600;
-      
     }
 
     .operation p {
-      
       font-size: 14px;
       line-height: 1.5;
       color: #b5b5b5;
       font-family: 'VT323', monospace;
       letter-spacing: 0.5px;
-      
     }
 
     .operators {
-      
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 45px;
       margin-bottom: 50px;
-      
     }
 
     .operator {
-      
       background: #0a0a0a;
       border: 1px solid #2a2a2a;
       padding: 40px 20px;
       text-align: center;
       transition: 0.2s;
-      
     }
 
     .operator:hover {
-      
       border-color: #a5a5a5;
-      
     }
 
     .rank {
-      
       border: 1px solid #7a7a7a;
       width: 70px;
       height: 70px;
@@ -353,29 +344,23 @@
       color: #cdcdcd;
       background: #030303;
       font-family: 'Orbitron', monospace;
-      
     }
 
     .operator h3 {
-      
       margin-bottom: 8px;
       font-size: 24px;
       letter-spacing: 2px;
       font-weight: 700;
-      
     }
 
     .operator span {
-      
       font-size: 12px;
       color: #9b9b9b;
       letter-spacing: 1px;
       text-transform: uppercase;
-      
     }
 
     .terminal {
-      
       background: #050505;
       border-left: 5px solid #5f9e5f;
       border-right: 1px solid #2a2a2a;
@@ -387,38 +372,30 @@
       color: #b3ffb3;
       margin-top: 70px;
       box-shadow: 0 0 12px rgba(0,0,0,0.6);
-      
     }
 
     footer {
-      
       background: #0b0b0b;
       border-top: 1px solid #2c2c2c;
       text-align: center;
       padding: 60px 24px;
-      
     }
 
     footer h3 {
-      
       letter-spacing: 4px;
       margin-bottom: 12px;
       font-weight: 700;
       font-size: 18px;
-      
     }
 
     footer p {
-      
       color: #6e6e6e;
       font-size: 12px;
       font-family: 'Orbitron', monospace;
       letter-spacing: 1px;
-      
     }
 
     @media (max-width: 780px) {
-      
       header {
         padding: 14px 24px;
       }
@@ -446,7 +423,22 @@
       .stat h2 {
         font-size: 42px;
       }
-      
+      .coming-soon-banner {
+        top: 64px;
+        padding: 6px 12px;
+      }
+      .coming-soon-banner .text {
+        font-size: 16px;
+      }
+      .coming-soon-banner .sub {
+        font-size: 11px;
+      }
+      .coming-soon-banner .icon {
+        font-size: 18px;
+      }
+      .hero {
+        padding-top: 130px;
+      }
     }
 
     @media (max-width: 550px) {
@@ -469,6 +461,20 @@
       section {
         padding: 60px 20px;
       }
+      .coming-soon-banner .banner-content {
+        gap: 8px;
+      }
+      .coming-soon-banner .text {
+        font-size: 14px;
+        letter-spacing: 1px;
+      }
+      .coming-soon-banner .sub {
+        display: none;
+      }
+      .coming-soon-banner .badge {
+        font-size: 11px;
+        padding: 1px 10px;
+      }
     }
 
     ::selection {
@@ -481,11 +487,8 @@
     .stat, .operation, .operator {
       backdrop-filter: blur(1px);
     }
-
   </style>
-
 </head>
-
 <body>
 
 <header>
@@ -497,6 +500,17 @@
     <a href="#">CONTACT</a>
   </nav>
 </header>
+
+<!-- ====== COMING SOON BANNER (new) ====== -->
+<div class="coming-soon-banner">
+  <div class="banner-content">
+    <i class="fa-solid fa-hourglass-half icon"></i>
+    <span class="text">COMING SOON</span>
+    <span class="sub">• ELITE TACTICAL DIVISION •</span>
+    <span class="badge">🔒 STANDBY</span>
+  </div>
+</div>
+<!-- ==================================== -->
 
 <div class="hero">
   <h1>STAINLESS STEEL</h1>
@@ -538,16 +552,13 @@
 </footer>
 
 <script>
-  
   (function() {
- 
     const btns = document.querySelectorAll('.btn');
     btns.forEach(btn => {
       btn.addEventListener('click', (e) => {
         if(btn.innerText.includes('REQUEST PROTECTION') || btn.innerText.includes('CONTACT COMMAND')) {
           e.preventDefault();
           console.log('[STAINLESS STEEL] :: PROTECTION REQUEST TRIGGERED :: COMMAND NOTIFIED');
-          // Optional visual feedback: terminal flash effect on footer
           const terminalDiv = document.querySelector('.terminal');
           if(terminalDiv) {
             terminalDiv.style.transition = '0.1s';
@@ -573,7 +584,7 @@
         }
       });
     });
-  
+
     const operators = document.querySelectorAll('.operator');
     operators.forEach(op => {
       op.addEventListener('click', () => {
@@ -708,51 +719,6 @@
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', secureApplication);
 else secureApplication();
-  
 </script>
-  
 </body>
-  
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
