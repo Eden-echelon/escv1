@@ -2101,8 +2101,6 @@ section { padding: clamp(50px, 6vw, 120px) 5%; }
                 } else if (val === 'scan ops') {
                     scrollToSection('board');
                     printToTerm('Scanning Operators...');
-                } else if (val === 'open manifesto') {
-                    openModal('visionModal');
                 } else {
                     printToTerm(`Command '${raw}' not recognized. Type 'help'.`, '#ff0055');
                 }
