@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+
+<html lang="en">
+  
+<head>
+  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="theme-color" content="#000810">
+  <meta name="color-scheme" content="dark">
+  
+  <link rel="icon" type="image/png" href="favicon.png" sizes="16x16">
+  <link rel="icon" type="image/png" href="favicon.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="favicon.png" sizes="48x48">
+  <link rel="icon" type="image/png" href="favicon.png" sizes="96x96">
+  <link rel="icon" type="image/png" href="favicon.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="apple-touch-icon-precomposed" href="favicon.png">
+  
+  <meta name="msapplication-TileImage" content="favicon.png">
+  <meta name="msapplication-TileColor" content="#000000">
+  
+  <title>ESS 2027</title>
+  
+  <style>
+    
+    * { margin:0; padding:0; box-sizing:border-box; box-shadow:none !important; text-shadow:none !important; }
+    :root{
+      --black-bg:#000a0f; --mil-green:#1f9f2a; --strike-blue:#1e90ff; --alpha-red:#d32f2f;
+      --delta-green:#2e7d32; --border-light:#2b4b6b; --text-primary:#ecf7ff; --text-dim:#b0d0e5;
+      --panel-bg:rgba(0,25,35,.7); --header-solid:#000f18;
+      --header-height:clamp(180px,35vh,350px); --rail-width:clamp(55px,5.5vw,85px);
+      --font-mono:'Courier New',monospace;
+      --cyan-dim:#2a5f6e;
+    }
+    html{scroll-behavior:smooth;width:100%;height:100%;display:flex;justify-content:center;}
+    body{
+      font-family:'Inter','Segoe UI','Courier New',monospace;background:var(--black-bg);color:var(--text-primary);
+      line-height:1.5;min-height:100vh;width:100%;overflow-x:hidden;position:relative;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    }
+
+    /* RADAR */
+    .radar-grid{position:fixed;inset:0;background:#001208;z-index:0;overflow:hidden;pointer-events:none;display:flex;justify-content:center;align-items:center;}
+    .f22-radar{position:absolute;top:50%;left:50%;width:min(180vmax,180vmin);height:min(180vmax,180vmin);transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--mil-green);background:repeating-radial-gradient(circle at 50% 50%,transparent 0,transparent 39px,rgba(31,159,42,.25) 40px,transparent 41px);opacity:.9;}
+    .scan-arm{position:absolute;top:50%;left:50%;width:min(180vmax,180vmin);height:min(180vmax,180vmin);background:conic-gradient(from 0deg,rgba(31,159,42,0) 0deg,rgba(31,159,42,.6) 10deg,#8aff8a 22deg,rgba(31,159,42,0) 34deg);border-radius:50%;transform:translate(-50%,-50%) rotate(0deg);animation:f22spin 10s cubic-bezier(.45,0,.3,1) infinite;mix-blend-mode:screen;}
+    @keyframes f22spin{0%{transform:translate(-50%,-50%) rotate(0deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+    .radar-noise{position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(20,60,20,.1) 0,transparent 3px,transparent 9px);pointer-events:none;z-index:1;}
+    .contact-dot{position:absolute;width:8px;height:8px;background:#1f9f2a;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);opacity:1;pointer-events:none;z-index:3;animation:pulse 1.5s infinite;}
+    @keyframes pulse{0%{opacity:.4;transform:translate(-50%,-50%) scale(.8)}100%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}}
+
+    /* SHOOTING STARS */
+    .shooting-star{position:fixed;width:2px;height:2px;background:#fff;border-radius:50%;z-index:2;pointer-events:none;opacity:0;}
+    .shooting-star::before{content:'';position:absolute;top:0;left:0;width:80px;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.8),transparent);transform-origin:left center;transform:rotate(-45deg);}
+    @keyframes shoot{0%{opacity:0;transform:translate(0,0)}10%{opacity:1}100%{opacity:0;transform:translate(300px,300px)}}
+    .shooting-star.active{animation:shoot 1.2s linear forwards;}
+
+    /* HEADER */
+    .command-center{position:fixed;top:0;left:0;width:100%;min-height:var(--header-height);padding:2rem clamp(2rem,6vw,9rem);background:var(--header-solid);border-bottom:6px solid var(--strike-blue);display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:10000;box-sizing:border-box;}
+    .header-emblem{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.5rem,2vh,1rem);width:100%;text-align:center;}
+    .logo-container{height:clamp(95px,18vh,128px);width:clamp(95px,18vh,128px);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;border:3px solid var(--strike-blue);cursor:pointer;margin:0 auto;}
+    .logo-img{width:98%;height:98%;object-fit:cover;transition:transform .2s ease;transform:scale(1.4);}
+    .logo-img:hover{transform:scale(1.2);}
+    .countdown-timer{font-size:clamp(1.1rem,2.9vw,2rem);font-weight:700;color:var(--strike-blue);font-family:var(--font-mono);padding:.2rem 0;letter-spacing:4px;white-space:nowrap;text-align:center;}
+
+    /* MENUS */
+    .tactical-menu-permanent{position:fixed;left:0;top:60%;transform:translateY(-50%);width:var(--rail-width);z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;}
+    .menu-trigger-perm{width:100%;aspect-ratio:1/1;background:var(--panel-bg);border:2px solid var(--strike-blue);border-left:none;display:flex;align-items:center;justify-content:center;color:var(--strike-blue);font-size:clamp(1.5rem,2.5vw,2.2rem);cursor:pointer;transition:.15s linear;}
+    .menu-trigger-perm:hover{background:var(--strike-blue);color:#000;}
+    .menu-panel-perm{position:absolute;left:0;top:50%;transform:translateY(-50%) translateX(-30px);width:min(320px,80vw);background:rgba(0,20,30,.98);backdrop-filter:blur(8px);border:2px solid var(--strike-blue);border-left:none;padding:1rem;opacity:0;visibility:hidden;pointer-events:none;transition:.25s cubic-bezier(.2,.9,.3,1);max-height:80vh;overflow-y:auto;}
+    .tactical-menu-permanent:hover .menu-panel-perm,.menu-panel-perm:hover{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%) translateX(calc(var(--rail-width) + 8px));}
+    .menu-item{padding:.8rem;margin:.4rem 0;border:2px solid var(--strike-blue);color:var(--strike-blue);font-weight:700;text-transform:uppercase;cursor:pointer;transition:.1s;background:transparent;font-size:clamp(.7rem,2vw,.9rem);}
+    .menu-item:hover{background:var(--strike-blue);color:#000;}
+    .menu-header{color:var(--strike-blue);border-bottom:2px solid var(--strike-blue);padding-bottom:.5rem;font-weight:700;letter-spacing:2px;}
+
+    .quick-scroll-permanent{position:fixed;right:0;top:60%;transform:translateY(-50%);width:var(--rail-width);z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;}
+    .scroll-btn-perm{width:90%;aspect-ratio:1/1;background:var(--panel-bg);border:2px solid var(--strike-blue);border-right:none;display:flex;align-items:center;justify-content:center;color:var(--strike-blue);font-size:clamp(1.2rem,2vw,1.8rem);cursor:pointer;transition:.15s;}
+    .scroll-btn-perm:hover{background:var(--strike-blue);color:#000;}
+
+    /* MAIN */
+    main{width:90%;max-width:1400px;margin:calc(var(--header-height) + 2rem) auto 2rem;padding:0;display:flex;flex-direction:column;gap:clamp(2rem,5vw,4rem);z-index:10;position:relative;}
+    .ops-card{width:100%;background:rgba(0,20,30,.65);border:2px solid var(--border-light);border-left:5px solid var(--strike-blue);border-right:2px solid var(--strike-blue);padding:clamp(1rem,3vw,2rem);margin:0 auto;text-align:center;}
+    .ops-card > *:not(.section-command):not(#champion-story){text-align:left;}
+    .section-command{display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--strike-blue);margin-bottom:1.5rem;padding-bottom:.5rem;flex-wrap:wrap;gap:.5rem;width:100%;}
+    .section-command h2{font-size:clamp(1rem,2.5vw,1.8rem);color:var(--strike-blue);letter-spacing:2px;text-align:left;}
+
+    /* CHAMPION STORY */
+    #champion-story{margin:0 auto;width:100%;font-size:clamp(1rem,2vw,1.25rem);text-align:center;padding:clamp(1rem,3vw,2rem);}
+    #champion-story h2{color:var(--strike-blue);text-align:center;margin:0 0 .5rem;line-height:1.3;}
+    #champion-story h2 span{color:red;}
+    #champion-story p{color:var(--text-dim);margin:0;line-height:1.4;text-align:center;}
+
+    /* TEAMS */
+    .teams-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:2rem;width:100%;justify-items:center;align-items:start;}
+    .team-card{background:rgba(0,30,40,.7);border:2px solid var(--strike-blue);border-left:10px solid var(--alpha-red);padding:1.2rem;width:100%;max-width:500px;margin:0 auto;}
+    .team-card.delta-force{border-left-color:var(--delta-green);}
+    .team-role{font-size:clamp(1.4rem,3vw,2rem);font-weight:800;color:var(--strike-blue);border-bottom:2px dashed var(--strike-blue);padding-bottom:.5rem;margin-bottom:1rem;}
+    .player-row{display:flex;align-items:center;gap:.8rem;background:rgba(0,20,30,.8);border:2px solid var(--strike-blue);padding:.5rem .8rem;margin:.5rem 0;flex-wrap:wrap;}
+    .player-number{color:var(--strike-blue);font-weight:800;min-width:3ch;}
+    .team-card:not(.delta-force) .player-name{color:var(--alpha-red);font-weight:700;min-width:10ch;}
+    .team-card.delta-force .player-name{color:var(--delta-green);font-weight:700;min-width:10ch;}
+    .player-position{color:var(--text-dim);text-transform:uppercase;flex:1;font-size:.9rem;}
+    .player-captain{background:var(--alpha-red);color:#000;padding:3px 8px;font-weight:800;border:2px solid #000;font-size:.7rem;}
+    .delta-force .player-captain{background:var(--delta-green);}
+    .reserve-section{margin-top:1rem;padding-top:.5rem;border-top:1px dashed var(--strike-blue);}
+    .reserve-title{color:var(--strike-blue);font-size:.8rem;margin-bottom:.5rem;letter-spacing:1px;}
+
+    /* TABLES */
+    .table-container{display:block;width:100%;overflow-x:hidden;border:2px solid var(--strike-blue);background:rgba(0,15,20,.7);}
+    table{width:100%;min-width:0;table-layout:auto;border-collapse:collapse;font-size:clamp(.55rem,2vw,.9rem);margin:0 auto;}
+    th,td{
+      border:2px solid var(--strike-blue) !important;border-collapse:collapse !important;
+      padding:.35rem .35rem !important;text-align:center !important;vertical-align:middle !important;
+      word-break:break-word;overflow-wrap:anywhere;line-height:1.25 !important;font-size:inherit !important;hyphens:auto;
+      color:var(--text-primary);
+    }
+    th{background:rgba(0,40,60,.8) !important;color:var(--strike-blue) !important;font-weight:700 !important;font-size:clamp(.5rem,1.9vw,.85rem) !important;letter-spacing:.3px !important;}
+    th:first-child,td:first-child{text-align:center !important;}
+    #match-summary table td:nth-child(6){text-align:left !important;font-size:.88em !important;}
+    .paused-row td{text-align:center !important;padding:.5rem .3rem !important;opacity:.5;letter-spacing:2px;border-top:1px dashed var(--cyan-dim) !important;border-bottom:1px dashed var(--cyan-dim) !important;}
+    #league-table table th:first-child,#league-table table td:first-child{white-space:nowrap;}
+    #schedule table th:nth-child(2),#schedule table td:nth-child(2){white-space:nowrap;}
+    #match-summary table th:nth-child(1),#match-summary table td:nth-child(1),
+    #match-summary table th:nth-child(2),#match-summary table td:nth-child(2){white-space:nowrap;}
+    #scorers table td:nth-child(2),#assisters table td:nth-child(2){white-space:nowrap;}
+    .completed-row{background:rgba(2,48,32,.5) !important;}
+    .next-row{background:rgba(0,0,128,.5) !important;}
+    .upcoming-row{background:rgba(199,110,0,.5) !important;}
+    .final-row{background:rgba(120,0,80,.55) !important;font-weight:800;}
+    .color-key{display:flex;justify-content:center;align-items:center;gap:1.5rem;flex-wrap:wrap;margin:1rem auto;}
+    .color-key span span{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:middle;}
+
+    /* FOOTER */
+    footer{background:rgba(0,15,25,.85);border-top:6px solid var(--strike-blue);padding:2rem 1rem 1rem;margin-top:3rem;width:100%;position:relative;z-index:10;}
+    .footer-grid{display:flex;flex-direction:column;justify-content:center;align-items:center;flex-wrap:wrap;gap:1rem;max-width:1200px;width:90%;margin:0 auto 2rem;}
+    .live-data{background:rgba(0,20,28,.7);border:2px solid var(--strike-blue);padding:.8rem 1.2rem;min-width:200px;text-align:center;}
+    .live-data div{display:flex;justify-content:space-between;gap:1rem;font-size:clamp(.7rem,2vw,.9rem);}
+    .copyright{text-align:center;color:var(--text-dim);border-top:2px solid var(--strike-blue);padding-top:1.5rem;font-size:clamp(.6rem,1.5vw,.8rem);width:100%;}
+    .copyright span{color:var(--strike-blue);}
+
+    /* CMD TERMINAL */
+    .cmd-terminal{background:rgba(0,8,16,.95);border:2px solid var(--strike-blue);border-radius:8px;margin-bottom:1rem;width:100%;overflow:hidden;transition:all .3s ease;font-family:var(--font-mono);}
+    .cmd-header{background:linear-gradient(135deg,#0a1a2a 0%,#051015 100%);padding:8px 16px;border-bottom:2px solid var(--strike-blue);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+    .cmd-led{width:12px;height:12px;border-radius:50%;display:inline-block;}
+    .cmd-led.green{background:#1f9f2a;}
+    .cmd-led.red{background:#d32f2f;}
+    .cmd-title{color:var(--strike-blue);font-size:clamp(.8rem,2vw,1rem);font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+    .cmd-body{padding:12px;}
+    .cmd-terminal[data-cmd-active="false"] .cmd-body{display:none;}
+    .cmd-terminal[data-cmd-active="true"] .cmd-body{display:block;}
+    .cmd-output{background:#000a0f;border:1px solid var(--strike-blue);border-radius:4px;padding:10px;max-height:200px;overflow-y:auto;margin-bottom:10px;font-size:clamp(.7rem,1.8vw,.85rem);}
+    .cmd-line{color:#4ade80;font-family:monospace;padding:2px 0 2px 8px;border-left:2px solid var(--strike-blue);margin:4px 0;word-break:break-word;white-space:pre-wrap;}
+    .cmd-line.error{color:#ff4444;border-left-color:#ff4444;}
+    .cmd-line.warning{color:#ffaa44;border-left-color:#ffaa44;}
+    .cmd-line.success{color:#44ff44;border-left-color:#44ff44;}
+    .cmd-input-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#000a0f;border:1px solid var(--strike-blue);border-radius:4px;padding:8px;}
+    .cmd-prompt{color:var(--strike-blue);font-weight:700;font-size:clamp(.7rem,2vw,.85rem);white-space:nowrap;}
+    .cmd-input{flex:1;background:transparent;border:none;color:#4ade80;font-family:monospace;font-size:clamp(.7rem,2vw,.85rem);outline:none;min-width:120px;}
+    .cmd-input::placeholder{color:#2a5f6e;font-size:clamp(.65rem,1.8vw,.8rem);}
+    .cmd-output::-webkit-scrollbar{width:6px;}
+    .cmd-output::-webkit-scrollbar-track{background:#000a0f;}
+    .cmd-output::-webkit-scrollbar-thumb{background:var(--strike-blue);border-radius:3px;}
+
+    /* RESPONSIVE */
+    @media (min-width:2560px){:root{--rail-width:90px}.tactical-menu-permanent,.quick-scroll-permanent{gap:1rem}.menu-panel-perm{width:380px}.menu-item{padding:1rem;font-size:1.1rem}main{max-width:2000px}.team-card{max-width:700px}.cmd-output{max-height:280px}.cmd-line{font-size:.95rem}}
+    @media (min-width:1200px) and (max-width:2559px){:root{--rail-width:75px}main{max-width:1600px}.team-card{max-width:600px}.cmd-output{max-height:280px}.cmd-line{font-size:.95rem}}
+    @media (min-width:992px) and (max-width:1199px){:root{--rail-width:70px}.menu-panel-perm{width:260px}}
+    @media (min-width:768px) and (max-width:991px){
+      :root{--rail-width:60px}
+      .tactical-menu-permanent,.quick-scroll-permanent{gap:.5rem;top:55%}
+      .menu-panel-perm{width:250px}.menu-item{padding:.6rem;font-size:.7rem}
+      main{width:95%}.footer-grid{width:95%;gap:1rem}
+      .section-command{flex-direction:column;align-items:center;gap:.5rem}.section-command h2{text-align:center}
+      .color-key{gap:1rem}.cmd-header{padding:6px 12px}.cmd-led{width:8px;height:8px}
+      .cmd-body{padding:8px}.cmd-output{max-height:150px;padding:8px}.cmd-input-line{padding:6px}
+      th,td{padding:.3rem .3rem !important}table{font-size:.75rem}th{font-size:.68rem !important}
+    }
+    @media (min-width:576px) and (max-width:767px){
+      :root{--rail-width:50px}.tactical-menu-permanent,.quick-scroll-permanent{gap:.45rem;top:58%}
+      .menu-trigger-perm,.scroll-btn-perm{font-size:1rem}.menu-panel-perm{width:240px;padding:.8rem}.menu-item{padding:.55rem;font-size:.6rem}
+    }
+    @media (min-width:425px) and (max-width:575px){
+      :root{--rail-width:45px}.tactical-menu-permanent,.quick-scroll-permanent{gap:.4rem;top:62%}
+      .menu-trigger-perm,.scroll-btn-perm{font-size:1rem;border-width:1.5px}.menu-panel-perm{width:220px;padding:.7rem;max-height:70vh}.menu-item{padding:.5rem;font-size:.65rem;margin:.3rem 0}
+      main{width:98%}.ops-card{padding:1rem}.player-row{justify-content:center;flex-direction:column;align-items:flex-start;gap:.4rem}.player-captain{align-self:flex-start}
+      .cmd-header{padding:5px 10px}.cmd-title{font-size:.7rem;letter-spacing:1px}.cmd-body{padding:6px}.cmd-output{max-height:120px;padding:6px}.cmd-line{font-size:.65rem}.cmd-input-line{padding:4px;gap:4px}.cmd-prompt{font-size:.65rem}
+      th,td{padding:.28rem .22rem !important}table{font-size:.68rem}th{font-size:.6rem !important;letter-spacing:0 !important}
+    }
+    @media (min-width:375px) and (max-width:424px){
+      :root{--rail-width:40px}.tactical-menu-permanent,.quick-scroll-permanent{gap:.35rem;top:65%}
+      .menu-trigger-perm,.scroll-btn-perm{font-size:1.1rem;border-width:1.5px}.menu-panel-perm{width:200px;padding:.6rem}.menu-item{padding:.45rem;font-size:.6rem}
+      .live-data div{font-size:.7rem}
+      th,td{padding:.24rem .18rem !important}table{font-size:.62rem}th{font-size:.55rem !important}
+    }
+    @media (min-width:320px) and (max-width:374px){
+      :root{--rail-width:44px}.tactical-menu-permanent,.quick-scroll-permanent{gap:.3rem;top:65%}
+      .menu-trigger-perm,.scroll-btn-perm{font-size:1rem;border-width:1.5px}.menu-panel-perm{width:185px;padding:.5rem;max-height:65vh}.menu-item{padding:.4rem;font-size:.55rem;margin:.25rem 0}
+      .cmd-output{max-height:100px}.cmd-line{font-size:.55rem;padding:1px 0 1px 4px}.cmd-prompt{font-size:.55rem}.cmd-input{font-size:.55rem;min-width:80px}
+      th,td{padding:.2rem .14rem !important}table{font-size:.56rem}th{font-size:.5rem !important}
+    }
+    @media (max-width:319px){
+      :root{--rail-width:35px}.tactical-menu-permanent,.quick-scroll-permanent{gap:.25rem;top:65%}
+      .menu-trigger-perm,.scroll-btn-perm{font-size:.9rem;border-width:1px}.menu-panel-perm{width:165px;padding:.4rem;max-height:60vh}.menu-item{padding:.35rem;font-size:.5rem;margin:.2rem 0;letter-spacing:.5px}
+      main{padding:0 .3rem}
+      th,td{padding:.16rem .1rem !important}table{font-size:.5rem}th{font-size:.46rem !important}
+    }
+    @media (min-width:768px){th,td{padding:.5rem .6rem !important}table{font-size:.85rem}th{font-size:.8rem !important}}
+    @media (min-width:1200px){th,td{padding:.6rem .8rem !important}table{font-size:.9rem}th{font-size:.85rem !important}}
+    @media (max-height:700px){.tactical-menu-permanent,.quick-scroll-permanent{top:50%}.menu-panel-perm{max-height:75vh}.menu-item{padding:.4rem;margin:.25rem 0}}
+    @media (min-height:1000px){.tactical-menu-permanent,.quick-scroll-permanent{gap:.8rem;top:50%}.menu-panel-perm{max-height:70vh}}
+    @media (orientation:landscape) and (max-height:500px){
+      .tactical-menu-permanent,.quick-scroll-permanent{gap:.2rem;top:50%}.menu-trigger-perm,.scroll-btn-perm{font-size:.6rem}.menu-panel-perm{max-height:85vh;overflow-y:auto}.menu-item{padding:.3rem;font-size:.5rem}
+      .cmd-output{max-height:80px}.cmd-body{padding:4px}.cmd-line{font-size:.6rem;margin:2px 0}
+    }
+    @media (orientation:landscape) and (max-height:600px){main{margin-top:calc(var(--header-height) + 1rem)}}
+    @media (prefers-reduced-motion:reduce){
+      .menu-panel-perm,.menu-trigger-perm,.scroll-btn-perm,.menu-item,.tactical-menu-permanent:hover .menu-panel-perm{transition:none !important}
+      .scan-arm{animation:none !important}.shooting-star{display:none !important}
+    }
+    @media print{
+      .tactical-menu-permanent,.quick-scroll-permanent,.radar-grid,.cmd-terminal,.shooting-star{display:none !important}
+      main,footer,.ops-card{margin:0 auto !important;text-align:center !important}
+      main{margin:0 !important;padding:0 !important}
+    }
+    @media (max-width:768px){.command-center{min-height:140px !important;padding:1rem 1.5rem !important}.header-emblem{gap:.5rem !important}}
+    @media (max-width:575px){.command-center{min-height:120px !important;padding:.8rem 1rem !important}.logo-container{height:70px !important;width:70px !important}}
+    @media (max-width:424px){.command-center{min-height:100px !important;padding:.5rem .8rem !important}.logo-container{height:55px !important;width:55px !important}}
+    @media (max-width:374px){.command-center{min-height:85px !important;padding:.4rem .6rem !important}.logo-container{height:45px !important;width:45px !important}}
+    
+  </style>
+  
+</head>
+  
+<body>
+
+  <div class="radar-grid" id="radarGrid">
+    <div class="f22-radar"></div>
+    <div class="scan-arm"></div>
+    <div class="radar-noise"></div>
+  </div>
+
+  <header class="command-center">
+    <div class="header-emblem">
+      <div class="logo-container" onclick="window.location.href='index.html';" title="back to home...">
+        <img src="images/esslogo1.png" alt="ESS" class="logo-img"
+             onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%23000%22 stroke=%22%231e90ff%22 stroke-width=%226%22/><text x=%2250%22 y=%2268%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%231e90ff%22 font-family=%22monospace%22>ESS</text></svg>';"> 
+      </div>
+      <span class="countdown-timer" id="mainCountdown">--D --H --M --S</span> 
+    </div>
+  </header>
+
+  <nav class="tactical-menu-permanent">
+    <div class="menu-trigger-perm">☰</div>
+    <div class="menu-panel-perm">
+      <div class="menu-header">◈ NAVIGATION ◈</div>
+      <div class="menu-items">
+        <div class="menu-item" onclick="document.getElementById('champion-story').scrollIntoView({behavior:'smooth'})">🏆 CHAMPS</div>
+        <div class="menu-item" onclick="document.getElementById('league-table').scrollIntoView({behavior:'smooth'})">📊 LEAGUE</div>
+        <div class="menu-item" onclick="document.getElementById('schedule').scrollIntoView({behavior:'smooth'})">📅 SCHEDULE</div>
+        <div class="menu-item" onclick="document.getElementById('match-summary').scrollIntoView({behavior:'smooth'})">📋 SUMMARY</div>
+        <div class="menu-item" onclick="document.getElementById('scorers').scrollIntoView({behavior:'smooth'})">⚽ SCORERS</div>
+        <div class="menu-item" onclick="document.getElementById('teams').scrollIntoView({behavior:'smooth'})">👥 TEAMS</div>
+        <div class="menu-item" onclick="document.getElementById('awards').scrollIntoView({behavior:'smooth'})">🏅 AWARDS</div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="quick-scroll-permanent">
+    <div class="scroll-btn-perm" onclick="window.scrollTo({top:0,behavior:'smooth'})">🔼</div>
+    <div class="scroll-btn-perm" onclick="window.scrollTo({top:(document.body.scrollHeight-window.innerHeight)/2,behavior:'smooth'})">⏺️</div>
+    <div class="scroll-btn-perm" onclick="window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})">🔽</div>
+  </div>
+
+  <main>
+
+    <section id="champion-story" class="ops-card">
+      <div class="story-title">
+        <h2>🏆 REIGNING CHAMPIONS: <br><span>EDEN ALPHA</span></h2>
+      </div>
+      <p>Can Alpha, as advanced ancient Spartan Warriors of old, retain their trophy against a 'full' modern militant Delta Force side? | ESS 2027: Locked and Loaded.</p>
+    </section>
+
+    <section id="league-table" class="ops-card">
+      <div class="section-command"><h2>LEAGUE TABLE</h2><span>2027</span></div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>TEAM</th><th>PTS</th><th>W</th><th>D</th><th>L</th><th>P</th></tr>
+          </thead>
+          <tbody id="league-tbody">
+            <tr><td style="color:var(--alpha-red);">EDEN ALPHA</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td style="color:var(--delta-green);">EDEN DELTA</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="schedule" class="ops-card">
+      <div class="section-command"><h2>OPERATIONAL SCHEDULE · 2027 SEASON [EVERY SATURDAY · 2PM]</h2></div>
+      <div class="color-key">
+        <span><span style="background:#4ade80;"></span> COMPLETED</span>
+        <span><span style="background:#60a5fa;"></span> NEXT</span>
+        <span><span style="background:#fb923c;"></span> UPCOMING</span>
+        <span><span style="background:red;"></span> POSTPONED</span>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>CODE</th><th>DATE</th><th>VENUE</th><th>STATUS</th></tr>
+          </thead>
+          <tbody id="schedule-tbody">
+            <tr class="next-row"><td>G01</td><td>09 Jan 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G02</td><td>16 Jan 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G03</td><td>23 Jan 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G04</td><td>30 Jan 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G05</td><td>06 Feb 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G06</td><td>13 Feb 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G07</td><td>20 Feb 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G08</td><td>27 Feb 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G09</td><td>06 Mar 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G10</td><td>13 Mar 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G11</td><td>20 Mar 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G12</td><td>27 Mar 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G13</td><td>03 Apr 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G14</td><td>10 Apr 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G15</td><td>17 Apr 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G16</td><td>24 Apr 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G17</td><td>01 May 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G18</td><td>08 May 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G19</td><td>15 May 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G20</td><td>22 May 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G21</td><td>29 May 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G22</td><td>05 Jun 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G23</td><td>12 Jun 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G24</td><td>19 Jun 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G25</td><td>26 Jun 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G26</td><td>03 Jul 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G27</td><td>10 Jul 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G28</td><td>17 Jul 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G29</td><td>24 Jul 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G30</td><td>31 Jul 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G31</td><td>07 Aug 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G32</td><td>14 Aug 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G33</td><td>21 Aug 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G34</td><td>28 Aug 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G35</td><td>04 Sep 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G36</td><td>11 Sep 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G37</td><td>18 Sep 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G38</td><td>25 Sep 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G39</td><td>02 Oct 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G40</td><td>09 Oct 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G41</td><td>16 Oct 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G42</td><td>23 Oct 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G43</td><td>30 Oct 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G44</td><td>06 Nov 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G45</td><td>13 Nov 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G46</td><td>20 Nov 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G47</td><td>27 Nov 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G48</td><td>04 Dec 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="upcoming-row"><td>G49</td><td>11 Dec 2027</td><td>HARBOUR</td><td>⏳</td></tr>
+            <tr class="final-row"><td><strong>G50</strong></td><td><strong>18 Dec 2027</strong></td><td><strong>HARBOUR</strong></td><td>🏆 FINAL</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="match-summary" class="ops-card">
+      <div class="section-command"><h2>OPERATION SUMMARY</h2></div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr><th>DIRECT ACTION</th><th>RESULT</th><th>SCORERS</th><th>MOTM</th><th>LOCATION</th><th>INTEL</th></tr>
+          </thead>
+          <tbody id="summary-tbody">
+            <tr class="upcoming-row"><td><strong>G01</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>SEASON OPENER</td></tr>
+            <tr class="upcoming-row"><td><strong>G02</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G03</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G04</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G05</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G06</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G07</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G08</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G09</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G10</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G11</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G12</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G13</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G14</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G15</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G16</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G17</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G18</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G19</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G20</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G21</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G22</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G23</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G24</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G25</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G26</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G27</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G28</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G29</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G30</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G31</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G32</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G33</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G34</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G35</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G36</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G37</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G38</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G39</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G40</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G41</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G42</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G43</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G44</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G45</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G46</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G47</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G48</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="upcoming-row"><td><strong>G49</strong></td><td>—</td><td>—</td><td>TBD</td><td>HARBOUR</td><td>—</td></tr>
+            <tr class="final-row"><td><strong>🏆 G50</strong></td><td><strong>FINAL</strong></td><td><strong>—</strong></td><td><strong>TBD</strong></td><td><strong>HARBOUR</strong></td><td><strong>CHAMPIONSHIP DECIDER</strong></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="6" style="text-align:center;font-family:var(--font-mono);font-size:.8rem;opacity:.6;padding:10px 0;border-top:1px solid var(--cyan-dim);">
+              <strong>50 GAMES TOTAL</strong> · 0 COMPLETED · 49 UPCOMING · 1 FINAL
+            </td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="scorers" class="ops-card">
+      <div class="section-command"><h2>TOP SNIPERS</h2></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>OPERATOR</th><th>GOALS</th></tr></thead>
+          <tbody id="scorers-tbody">
+            <tr><td>VUYO</td><td>0</td></tr>
+            <tr><td>QUEENER</td><td>0</td></tr>
+            <tr><td>JONATHAN</td><td>0</td></tr>
+            <tr><td>SPHE</td><td>0</td></tr>
+            <tr><td>XAN</td><td>0</td></tr>
+            <tr><td>OLAMA</td><td>0</td></tr>
+            <tr><td>JOY</td><td>0</td></tr>
+            <tr><td>BAYANDA</td><td>0</td></tr>
+            <tr><td>HOSS</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="motm" class="ops-card">
+      <div class="section-command"><h2>MAN OF THE MATCH</h2></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>DIRECT ACTION</th><th>OPERATOR</th></tr></thead>
+          <tbody id="motm-tbody">
+            <tr class="upcoming-row"><td><strong>G01</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G02</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G03</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G04</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G05</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G06</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G07</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G08</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G09</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G10</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G11</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G12</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G13</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G14</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G15</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G16</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G17</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G18</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G19</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G20</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G21</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G22</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G23</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G24</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G25</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G26</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G27</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G28</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G29</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G30</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G31</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G32</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G33</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G34</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G35</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G36</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G37</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G38</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G39</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G40</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G41</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G42</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G43</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G44</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G45</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G46</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G47</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G48</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G49</strong></td><td>TBD</td></tr>
+            <tr class="final-row"><td><strong>🏆 G50</strong></td><td><strong>TBD</strong></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="2" style="text-align:center;font-family:var(--font-mono);font-size:.8rem;opacity:.6;padding:10px 0;border-top:1px solid var(--cyan-dim);">
+              <strong>50 GAMES TOTAL</strong> · 0 COMPLETED · 49 UPCOMING · 1 FINAL
+            </td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="defenders" class="ops-card">
+      <div class="section-command"><h2>DEFENDER OF THE GAME</h2></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>MISSION</th><th>OPERATOR</th></tr></thead>
+          <tbody id="defenders-tbody">
+            <tr class="upcoming-row"><td><strong>G01</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G02</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G03</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G04</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G05</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G06</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G07</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G08</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G09</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G10</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G11</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G12</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G13</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G14</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G15</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G16</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G17</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G18</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G19</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G20</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G21</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G22</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G23</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G24</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G25</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G26</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G27</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G28</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G29</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G30</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G31</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G32</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G33</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G34</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G35</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G36</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G37</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G38</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G39</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G40</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G41</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G42</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G43</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G44</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G45</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G46</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G47</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G48</strong></td><td>TBD</td></tr>
+            <tr class="upcoming-row"><td><strong>G49</strong></td><td>TBD</td></tr>
+            <tr class="final-row"><td><strong>🏆 G50</strong></td><td><strong>TBD</strong></td></tr>
+          </tbody>
+          <tfoot>
+            <tr><td colspan="2" style="text-align:center;font-family:var(--font-mono);font-size:.8rem;opacity:.6;padding:10px 0;border-top:1px solid var(--cyan-dim);">
+              <strong>50 GAMES TOTAL</strong> · 0 COMPLETED · 49 UPCOMING · 1 FINAL
+            </td></tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="assisters" class="ops-card">
+      <div class="section-command"><h2>TOP ASSISTERS</h2></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>OPERATOR</th><th>ASSISTS</th></tr></thead>
+          <tbody id="assisters-tbody">
+            <tr><td>JONATHAN</td><td>0</td></tr>
+            <tr><td>FROST</td><td>0</td></tr>
+            <tr><td>JOY</td><td>0</td></tr>
+            <tr><td>OLAMA</td><td>0</td></tr>
+            <tr><td>BAYANDA</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="teams" class="ops-card">
+      <div class="section-command"><h2>TEAMS · 5v5 TACTICAL</h2></div>
+      <div class="teams-grid">
+
+        <div class="team-card">
+          <div class="team-role">⚔️ ALPHA SQUAD</div>
+          <div class="starting-five">
+            <div class="player-row"><span class="player-number">#09</span><span class="player-name">HOSS</span><span class="player-position">FORWARD · C</span><span class="player-captain">CAPTAIN</span></div>
+            <div class="player-row"><span class="player-number">#10</span><span class="player-name">VUYO</span><span class="player-position">STRIKER</span></div>
+            <div class="player-row"><span class="player-number">#08</span><span class="player-name">XAN</span><span class="player-position">CENTER MID</span></div>
+            <div class="player-row"><span class="player-number">#06</span><span class="player-name">FROST</span><span class="player-position">DEF MID</span></div>
+            <div class="player-row"><span class="player-number">#11</span><span class="player-name">QUEENER</span><span class="player-position">LEFT WING · VC</span><span class="player-captain">VICE</span></div>
+          </div>
+          <div class="reserve-section">
+            <div class="reserve-title">🔰 RESERVES</div>
+            <div class="player-row"><span class="player-number">#12</span><span class="player-name">JONATHAN</span><span class="player-position">STRIKER</span></div>
+          </div>
+        </div>
+
+        <div class="team-card delta-force">
+          <div class="team-role">🎯 DELTA FORCE</div>
+          <div class="starting-five">
+            <div class="player-row"><span class="player-number">#05</span><span class="player-name">JOY</span><span class="player-position">ATT MID · C</span><span class="player-captain">CAPTAIN</span></div>
+            <div class="player-row"><span class="player-number">#03</span><span class="player-name">JUNIOR</span><span class="player-position">RIGHT WING</span></div>
+            <div class="player-row"><span class="player-number">#02</span><span class="player-name">BAYANDA</span><span class="player-position">CENTER BACK + COVER ATTACK</span></div>
+            <div class="player-row"><span class="player-number">#07</span><span class="player-name">OLAMA</span><span class="player-position">LEFT WING + COVER DEFENCE · VC</span><span class="player-captain">VICE</span></div>
+            <div class="player-row"><span class="player-number">#00</span><span class="player-name">MASIYA</span><span class="player-position">ATT MID</span></div>
+          </div>
+          <div class="reserve-section">
+            <div class="reserve-title">🔰 RESERVES</div>
+            <div class="player-row"><span class="player-number">#33</span><span class="player-name">S'PHE</span><span class="player-position">STRIKER</span></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="awards" class="ops-card">
+      <div class="section-command"><h2>END OF SEASON AWARDS</h2></div>
+      <div class="table-container">
+        <table>
+          <thead><tr><th>HONOUR</th><th>RECIPIENT</th></tr></thead>
+          <tbody id="awards-tbody">
+            <tr><td>PLAYER OF THE SEASON</td><td>—</td></tr>
+
+            <tr><td>GOLDEN BOOT</td><td>—</td></tr>
+
+            <tr><td>BRONZE BOOT</td><td>—</td></tr>
+
+            <tr><td>DEFENDER OF THE SEASON</td><td>—</td></tr>
+
+            <tr><td>PLAYMAKER OF THE SEASON</td><td>—</td></tr>
+
+            <tr><td>BEST LEADER OF THE OPERATION</td><td>—</td></tr>
+
+            <tr><td>GOAL OF THE SEASON</td><td>—</td></tr>
+
+            <tr><td>TEAM OF THE OPERATION</td><td>—</td></tr>
+
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="live-data">
+        <div><span>TIME:</span><span id="liveTime"></span></div>
+        <div><span>WEATHER:</span><span id="liveWeather">18°C · CLEAR</span></div>
+        <div><span>WIND:</span><span>12km/h NW</span></div>
+      </div>
+      <div class="live-data">
+        <div><span>RADAR:</span><span>ACTIVE SWEEP</span></div>
+        <div><span>CONTACTS:</span><span id="dotCount">16</span></div>
+        <div><span>THREAT:</span><span>LOW</span></div>
+        <div><span>MISSION:</span><span>DA01 · HARBOUR</span></div>
+      </div>
+    </div>
+    <div class="copyright">© <span>EDEN</span> · 2027 · ALL INTELLECTUAL PROPERTY</div>
+  </footer>
+
+  <script>
+
+    function startAutonomousBackgroundMusic() {
+      
+      const TRACK = 'audio/fc.mp3';
+      const TARGET_VOLUME = 0.25;
+      let audio, unlocked = false, watchdog = null, playAttempt = 0;
+    
+      audio = document.getElementById('bgTrack');
+      if (!audio) {
+        audio = new Audio(TRACK);
+        audio.id = 'bgTrack';
+        audio.style.display = 'none';
+        document.body.appendChild(audio);
+      } else if (audio.querySelector('source')) {
+        audio.querySelector('source').src = TRACK;
+        audio.load();
+      } else {
+        audio.src = TRACK;
+      }
+    
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = TARGET_VOLUME;
+      audio.muted = false;
+      audio.setAttribute('playsinline', '');
+      audio.setAttribute('webkit-playsinline', '');
+      audio.setAttribute('aria-hidden', 'true');
+    
+      function play() {
+        playAttempt++;
+        const p = audio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => { unlocked = true; playAttempt = 0; })
+           .catch(() => { unlocked = false; });
+        }
+      }
+    
+      const GESTURES = ['click','pointerdown','touchstart','keydown','scroll','mousedown','mousemove'];
+      function unlockOnce() {
+        if (unlocked) return;
+        play();
+      }
+      GESTURES.forEach(evt =>
+        document.addEventListener(evt, unlockOnce, { capture: true, passive: true })
+      );
+    
+      function enforce() {
+        if (audio.ended) { audio.currentTime = 0; play(); }
+        if (audio.paused) { play(); }
+        if (audio.muted) { audio.muted = false; }
+        if (Math.abs(audio.volume - TARGET_VOLUME) > 0.01) { audio.volume = TARGET_VOLUME; }
+        if (audio.loop !== true) { audio.loop = true; }
+        if (!audio.src || audio.src === '' || audio.src === window.location.href) {
+          audio.src = TRACK; audio.load(); play();
+        }
+      }
+    
+      ['pause','ended','emptied','stalled','error','abort','suspend','waiting','volumechange','seeking']
+        .forEach(evt => audio.addEventListener(evt, enforce));
+    
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) enforce(); });
+      window.addEventListener('focus', enforce);
+      window.addEventListener('pageshow', enforce);
+      window.addEventListener('online', enforce);
+      document.addEventListener('freeze', enforce);
+      document.addEventListener('resume', enforce);
+      window.addEventListener('pagehide', enforce);
+    
+      if (watchdog) clearInterval(watchdog);
+      watchdog = setInterval(enforce, 750);
+    
+      play();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', play, { once: true });
+      } else {
+        play();
+      }
+    
+      const guard = new MutationObserver(() => {
+        if (!document.getElementById('bgTrack')) {
+          document.body.appendChild(audio);
+          enforce();
+        }
+      });
+      guard.observe(document.body, { childList: true, subtree: true });
+      audio._guard = guard;
+    
+      const nativePause = audio.pause.bind(audio);
+      audio.pause = function guardedPause() {
+        if (document.visibilityState === 'hidden' && !audio.loop) nativePause();
+        enforce();
+      };
+      Object.defineProperty(audio, 'muted', {
+        get: () => false,
+        set: () => { },
+        configurable: false
+      });
+      Object.defineProperty(audio, 'volume', {
+        get: () => TARGET_VOLUME,
+        set: () => { },
+        configurable: false
+      });
+    
+      return audio;
+    }
+    
+    startAutonomousBackgroundMusic();
+    
+    (function(){
+      
+      const radarGrid=document.getElementById('radarGrid');
+      function generateDots(){
+        radarGrid.querySelectorAll('.contact-dot').forEach(d=>d.remove());
+        const count=Math.floor(Math.random()*30)+15;
+        for(let i=0;i<count;i++){
+          const dot=document.createElement('div');
+          dot.className='contact-dot';
+          dot.style.left=Math.random()*100+'%';
+          dot.style.top=Math.random()*100+'%';
+          radarGrid.appendChild(dot);
+        }
+        const dc=document.getElementById('dotCount');
+        if(dc)dc.innerText=count;
+      }
+      generateDots();
+      setInterval(generateDots,2200);
+
+      // SHOOTING STARS — random
+      function spawnShootingStar(){
+        const star=document.createElement('div');
+        star.className='shooting-star';
+        const startX=Math.random()*window.innerWidth*0.8;
+        const startY=Math.random()*window.innerHeight*0.4;
+        star.style.left=startX+'px';
+        star.style.top=startY+'px';
+        document.body.appendChild(star);
+        // trigger animation
+        requestAnimationFrame(()=>{star.classList.add('active');});
+        setTimeout(()=>{star.remove();},1500);
+      }
+      // random intervals between 3s and 9s
+      function scheduleStar(){
+        const delay=Math.random()*6000+3000;
+        setTimeout(()=>{spawnShootingStar();scheduleStar();},delay);
+      }
+      scheduleStar();
+
+      // COUNTDOWN — 2027 season starts 2nd Saturday of Jan (09 Jan 2027) 2pm
+      const matches=[];
+      const base=new Date(2027,0,9,14,0,0); // 09 Jan 2027 — second Saturday
+      for(let i=0;i<50;i++){
+        const d=new Date(base);
+        d.setDate(base.getDate()+i*7);
+        matches.push({date:d});
+      }
+      function updateCountdown(){
+        const now=new Date();let nextMatch=null;
+        for(const m of matches){if(m.date>now){nextMatch=m;break;}}
+        const cd=document.getElementById('mainCountdown');
+        if(!nextMatch){cd.innerText='END OF SEASON';return;}
+        const diff=nextMatch.date-now;
+        if(diff<=0){cd.innerText=' GAME IN-PLAY ';return;}
+        const d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000),s=Math.floor((diff%60000)/1000);
+        cd.innerText=`${d}D ${String(h).padStart(2,'0')}H ${String(m).padStart(2,'0')}M ${String(s).padStart(2,'0')}S`;
+      }
+      setInterval(updateCountdown,500);updateCountdown();
+
+      function updateLive(){const lt=document.getElementById('liveTime');if(lt)lt.innerText=new Date().toLocaleTimeString('en-GB',{hour12:false});}
+      setInterval(updateLive,1000);updateLive();
+      setInterval(()=>{
+        const w=['18°C · CLEAR','16°C · LIGHT RAIN','21°C · HAZE','14°C · SCOUT'];
+        const lw=document.getElementById('liveWeather');
+        if(lw)lw.innerText=w[Math.floor(Math.random()*w.length)];
+      },15000);
+    })();
+
+    (function(){
+      const header=document.querySelector('.command-center');
+      const main=document.querySelector('main');
+      function adjust(){
+        if(header&&main){main.style.marginTop=(header.offsetHeight+30)+'px';}
+      }
+      window.addEventListener('load',adjust);
+      window.addEventListener('resize',adjust);
+      adjust();
+    })();
+
+    (function(){
+      function initCmd(){
+        const footer=document.querySelector('footer');
+        if(!footer)return;
+        const cmdContainer=document.createElement('div');
+        cmdContainer.className='cmd-terminal';
+        cmdContainer.setAttribute('data-cmd-active','false');
+        cmdContainer.innerHTML=`
+          <div class="cmd-header">
+            <span class="cmd-led green"></span>
+            <span class="cmd-title">◈ E.S.S TERMINAL ◈</span>
+            <span class="cmd-led red"></span>
+          </div>
+          <div class="cmd-body">
+            <div class="cmd-output" id="cmdOutput">
+              <div class="cmd-line">> E.S.S NAVIGATION SYSTEM v2.6</div>
+              <div class="cmd-line">> Type 'help' for commands | 'clear' to reset</div>
+              <div class="cmd-line">> ${new Date().toLocaleTimeString()} - SYSTEM READY</div>
+            </div>
+            <div class="cmd-input-line">
+              <span class="cmd-prompt">ESS@CMD:~$</span>
+              <input type="text" class="cmd-input" id="cmdInput" placeholder="enter command..." autocomplete="off">
+            </div>
+          </div>`;
+        const footerGrid=footer.querySelector('.footer-grid');
+        if(footerGrid)footerGrid.insertBefore(cmdContainer,footerGrid.firstChild);
+        else footer.insertBefore(cmdContainer,footer.firstChild);
+
+        const cmdInput=document.getElementById('cmdInput');
+        const cmdOutput=document.getElementById('cmdOutput');
+        const commands={
+          help:()=>['╔════════════════════════════════════════╗','║  AVAILABLE COMMANDS                    ║','╠════════════════════════════════════════╣','║  help     - Show this help menu        ║','║  clear    - Clear terminal output      ║','║  home     - Scroll to top              ║','║  teams    - Scroll to teams section    ║','║  table    - Scroll to league table     ║','║  schedule - Scroll to schedule         ║','║  summary  - Scroll to match summary    ║','║  scorers  - Scroll to top scorers      ║','║  awards   - Scroll to awards section   ║','║  status   - Show system status         ║','║  time     - Show current match time    ║','╚════════════════════════════════════════╝'],
+          clear:()=>{cmdOutput.innerHTML='';return['> Terminal cleared.'];},
+          home:()=>{window.scrollTo({top:0,behavior:'smooth'});return['> Navigating to HOME...','> TOP OF PAGE'];},
+          teams:()=>{const s=document.getElementById('teams');if(s)s.scrollIntoView({behavior:'smooth'});return['> Navigating to TEAMS section...','> ALPHA & DELTA FORCE ROSTERS'];},
+          table:()=>{const s=document.getElementById('league-table');if(s)s.scrollIntoView({behavior:'smooth'});return['> Navigating to LEAGUE TABLE...','> CURRENT STANDINGS'];},
+          schedule:()=>{const s=document.getElementById('schedule');if(s)s.scrollIntoView({behavior:'smooth'});return['> Navigating to SCHEDULE...','> UPCOMING DIRECT ACTIONS'];},
+          summary:()=>{const s=document.getElementById('match-summary');if(s)s.scrollIntoView({behavior:'smooth'});return['> Navigating to MATCH SUMMARY...','> OPERATION REPORTS'];},
+          scorers:()=>{const s=document.getElementById('scorers');if(s)s.scrollIntoView({behavior:'smooth'});return['> Navigating to TOP SNIPERS...','> GOAL SCORERS LEADERBOARD'];},
+          awards:()=>{const s=document.getElementById('awards');if(s)s.scrollIntoView({behavior:'smooth'});return['> Navigating to AWARDS...','> END OF OPERATION HONORS'];},
+          status:()=>{
+            const now=new Date();
+            const cdEl=document.getElementById('mainCountdown');
+            const cd=cdEl?cdEl.innerText:'UNKNOWN';
+            const lt=document.getElementById('liveTime');
+            const t=lt?lt.innerText:now.toLocaleTimeString();
+            return ['> SYSTEM STATUS: OPERATIONAL',`> TIME: ${t}`,`> COUNTDOWN: ${cd}`,'> RADAR: ACTIVE','> THREAT LEVEL: LOW','> MISSION: DA01 · HARBOUR'];
+          },
+          time:()=>[`> Current time: ${new Date().toLocaleString()}`]
+        };
+        function addToOutput(lines,type='normal'){
+          lines.forEach(line=>{
+            const d=document.createElement('div');
+            d.className=`cmd-line ${type}`;
+            d.textContent='> '+line;
+            cmdOutput.appendChild(d);
+          });
+          cmdOutput.scrollTop=cmdOutput.scrollHeight;
+        }
+        function process(cmd){
+          const t=cmd.trim().toLowerCase();
+          if(!t)return;
+          addToOutput([t],'normal');
+          if(commands[t])addToOutput(commands[t](),'success');
+          else if(t==='ls'||t==='dir')addToOutput(['Available: '+Object.keys(commands).join(', ')],'warning');
+          else addToOutput([`Command '${t}' not recognized. Type 'help' for available commands.`],'error');
+        }
+        if(cmdInput)cmdInput.addEventListener('keypress',e=>{
+          if(e.key==='Enter'){process(cmdInput.value);cmdInput.value='';}
+        });
+        const h=cmdContainer.querySelector('.cmd-header');
+        if(h)h.addEventListener('click',()=>{
+          const active=cmdContainer.getAttribute('data-cmd-active')==='true';
+          cmdContainer.setAttribute('data-cmd-active',active?'false':'true');
+        });
+        cmdContainer.setAttribute('data-cmd-active','true');
+      }
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initCmd);
+      else initCmd();
+    })();
+    
+  </script>
+  
+</body>
+  
+</html>
